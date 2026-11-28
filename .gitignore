@@ -1,0 +1,9 @@
+*_config.json
+!*_config.example.json
+gen_log.json
+out/
+st/
+frames/
+shots/
+cast_sheets/
+__pycache__/

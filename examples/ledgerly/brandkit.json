@@ -1,0 +1,59 @@
+{
+ "colors": {
+  "color-brand-primary": "#0F8A6B",
+  "color-brand-soft": "#E6F5F0",
+  "color-pending": "#EEF8F4",
+  "color-brand-gradient-start": "#14A37F",
+  "color-brand-gradient-end": "#7FD8B9",
+  "color-text-primary": "#17211D",
+  "color-text-secondary": "#4A5752",
+  "color-text-tertiary": "#86928D",
+  "color-border-default": "#E2E8E5",
+  "color-surface-muted": "#F2F5F4",
+  "color-success": "#1F9D55",
+  "color-warning": "#E08A1E",
+  "color-danger": "#D64545"
+ },
+ "gradients": {},
+ "roles": {
+  "brand": "#0F8A6B",
+  "brand_soft": "#E6F5F0",
+  "pending": "#EEF8F4",
+  "text1": "#17211D",
+  "text2": "#4A5752",
+  "text3": "#86928D",
+  "line": "#E2E8E5",
+  "muted": "#F2F5F4",
+  "ok": "#1F9D55",
+  "warn": "#E08A1E",
+  "danger": "#D64545",
+  "grad_start": "#14A37F",
+  "grad_end": "#7FD8B9"
+ },
+ "type": {
+  "family": "Inter, sans-serif",
+  "max_weight": 600,
+  "sizes": {}
+ },
+ "radius": {
+  "radius-md": 8.0,
+  "radius-lg": 12.0
+ },
+ "shadow": {
+  "shadow-card": "0 8px 24px rgba(17,24,39,.08)"
+ },
+ "video_scale": 1.7,
+ "allow": [
+  "#05060C",
+  "#04050C",
+  "#FF8FA3",
+  "rgba(17,24,39,1)",
+  "rgba(29,35,46,1)",
+  "rgba(0,0,0,1)",
+  "rgba(255,255,255,1)",
+  "#2a2f55"
+ ],
+ "_notes": {
+  "allow": "scrims, plate placeholders and the mascot's blush \u2014 not for UI overlays"
+ }
+}

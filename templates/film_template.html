@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Film template: one deterministic page, window.renderAt(t) draws any frame. Copy, then edit the CONFIG blocks.
+     Needs: brand.css (from brandkit_from_tokens.py), optional mascot.js (mascotSVG/setMascot), frames/<SHOT>/0001.jpg … (24 fps). -->
+<link rel="stylesheet" href="brand.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:var(--font,Inter),"Noto Sans CJK SC","Noto Sans CJK JP",sans-serif;color:var(--text-1);background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:#05060C}
+.plate{position:absolute;inset:0;overflow:hidden;display:none}.plate .pi{position:absolute;inset:0}
+.plate img{position:absolute;left:0;top:0;width:1920px;height:1080px}.plate .dim{position:absolute;inset:0;background:#04050C;opacity:0}
+.plate .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;opacity:.5;background:linear-gradient(135deg,var(--text-1),var(--text-2))}
+#OV{position:absolute;inset:0;z-index:30;pointer-events:none}#OV>*{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.m{position:absolute;left:0;top:0;transform-origin:0 0;z-index:34}
+/* ---- UI kit cut-outs (product UI redrawn at video scale; colours only from brand.css) ---- */
+.card{background:#fff;border-radius:var(--r-card);border:1px solid rgba(29,35,46,.08);box-shadow:var(--shadow-card)}
+.ttl{font-size:18px;font-weight:600;color:var(--text-3);letter-spacing:1.2px}
+.big{font-size:34px;font-weight:var(--w-max,700);line-height:1.3}
+.tag{display:inline-flex;align-items:center;gap:8px;height:38px;border-radius:19px;padding:0 16px;font-size:19px;font-weight:600;white-space:nowrap;background:var(--brand-soft);color:var(--brand)}
+.chip{display:inline-block;height:30px;line-height:30px;border-radius:var(--r-chip);padding:0 10px;font-size:15px;font-weight:600;background:var(--muted);color:var(--text-2)}
+.rowc{display:flex;align-items:center;gap:14px;font-size:23px;font-weight:500;height:50px;white-space:nowrap}
+.chk{width:32px;height:32px;border-radius:16px;border:3px solid var(--line);position:relative;flex:none}
+.chk b{position:absolute;inset:-3px;border-radius:16px;transform:scale(0);background:var(--ok)}
+.chk svg{position:absolute;left:6px;top:7px;width:18px;height:15px;opacity:0}
+.pill{height:54px;border-radius:27px;background:rgba(255,255,255,.96);border:1px solid rgba(29,35,46,.08);display:flex;align-items:center;gap:12px;padding:0 24px 0 18px;font-size:22px;font-weight:500;white-space:nowrap;box-shadow:0 10px 30px rgba(17,24,39,.2)}
+.pill b{color:var(--brand);font-weight:var(--w-max,700)}
+.chat{width:560px;border-radius:var(--r-card);background:#fff;border:1px solid rgba(29,35,46,.08);box-shadow:var(--shadow-card);padding:18px 20px 0;overflow:hidden}
+.chat .hd{display:flex;align-items:center;gap:12px}.av{width:50px;height:50px;border-radius:25px;background:var(--brand-soft);color:var(--brand);font-weight:var(--w-max,700);font-size:22px;display:flex;align-items:center;justify-content:center}
+.chat .nm{font-size:22px;font-weight:var(--w-max,700)}.chat .cy{font-size:16px;color:var(--text-3);font-weight:500}
+.vb{margin-top:16px;display:inline-flex;align-items:center;gap:12px;background:var(--muted);border-radius:22px 22px 22px 6px;padding:12px 18px 12px 12px}
+.vb .pl{width:38px;height:38px;border-radius:19px;background:var(--brand)}.wave{display:flex;align-items:center;gap:4px;height:38px}.wave i{display:block;width:5px;border-radius:3px;background:var(--line)}
+.trx{font-size:25px;font-weight:500;margin:10px 4px 0;line-height:1.35}
+.typ{margin:14px 0 0 auto;width:86px;height:46px;border-radius:23px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;gap:8px}.typ i{display:block;width:10px;height:10px;border-radius:5px;background:var(--brand)}
+.rb{margin:14px 0 0 auto;max-width:470px;width:fit-content;background:var(--brand);color:#fff;border-radius:20px 20px 6px 20px;padding:12px 20px 15px;font-size:25px;font-weight:600;line-height:1.35}
+/* ---- film chrome ---- */
+#barT,#barB{position:absolute;left:0;right:0;height:0;background:#000;z-index:45}#barT{top:0}#barB{bottom:0}
+.sub{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;opacity:0;z-index:48;white-space:nowrap}
+.sub .en{font-size:34px;font-weight:var(--w-max,700);text-shadow:0 2px 14px rgba(0,0,0,.5)}.sub .zh{font-size:22px;font-weight:500;opacity:.82;margin-top:6px}
+.sub .rn{display:inline-block;font-size:19px;font-weight:var(--w-max,700);background:var(--brand);border-radius:8px;padding:0 9px;height:30px;line-height:30px;vertical-align:5px;margin-right:12px}
+#title{position:absolute;left:150px;top:392px;color:#fff;z-index:46;opacity:0;white-space:nowrap}#title .en{font-size:112px;font-weight:var(--w-max,700);letter-spacing:-2px;line-height:1}#title .zh{font-size:42px;font-weight:var(--w-max,700);margin-top:24px;letter-spacing:10px;opacity:.9}
+#END{position:absolute;inset:0;z-index:25;display:none;background:var(--wash);overflow:hidden}
+#END .blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#grain{position:absolute;inset:-60px;z-index:44;opacity:0;pointer-events:none;mix-blend-mode:overlay}
+</style></head><body><div id="stage">
+<div id="PLATES"></div>
+<div id="END">
+ <div class="blob" style="width:760px;height:760px;background:var(--brand-soft);opacity:.9;left:-180px;top:-260px"></div>
+ <div class="abs" id="e1" style="position:absolute;left:0;right:0;top:400px;text-align:center;font-size:88px;font-weight:var(--w-max,700);letter-spacing:-2px;opacity:0">SLOGAN LINE ONE</div>
+ <div id="e2" style="position:absolute;left:0;right:0;top:506px;text-align:center;font-size:88px;font-weight:var(--w-max,700);letter-spacing:-2px;opacity:0"><span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 6px 10px">Line two.</span></div>
+ <div id="e3" style="position:absolute;left:0;right:0;top:640px;text-align:center;font-size:34px;font-weight:500;color:var(--text-2);letter-spacing:4px;opacity:0">中文口号</div>
+ <div id="ew" style="position:absolute;left:0;right:0;top:760px;text-align:center;font-size:120px;font-weight:var(--w-max,700);letter-spacing:-3px;opacity:0">Brand<span style="color:var(--brand)">.</span></div>
+ <div id="foot" style="position:absolute;left:0;right:0;top:1018px;text-align:center;font-size:19px;color:var(--text-3);opacity:0">Film title · Demo data · Contains AI-generated content</div>
+</div>
+<div id="OV"></div><div class="m" id="MA"></div>
+<div id="title"><div class="en">Film Title</div><div class="zh">片名</div></div>
+<div id="barT"></div><div id="barB"></div><div id="subs"></div>
+<canvas id="grain" width="2040" height="1200"></canvas>
+</div>
+<script src="mascot.js" onerror="window.NO_MASCOT=1"></script>
+<script>
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,back=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const tri=(t,a,b)=>{const m=(a+b)/2;return t<a||t>b?0:(t<m?(t-a)/(m-a):(b-t)/(b-m))},bell=(t,a,b)=>t<a||t>b?0:Math.sin(Math.PI*(t-a)/(b-a));
+const landSq=u=>u<0?0:.26*Math.exp(-7*u)*Math.cos(15*u);
+function walk(t,a,b,x0,x1,y,step=.26,h=22){const u=p(t,a,b),f=Math.abs(Math.sin(Math.PI*(t-a)/step));return {x:lerp(x0,x1,u),y:y-h*f*(u<1?1:0),sy:1-.06*(1-f)*(u<1?1:0)}}
+function hop(t,a,b,P,Q,h){const u=p(t,a,b),e=eio(u);return {x:lerp(P[0],Q[0],e),y:lerp(P[1],Q[1],e)-h*Math.sin(Math.PI*u)}}
+const set=(el,o,tr)=>{el.style.opacity=o;if(tr!==undefined)el.style.transform=tr};
+const OV=$('#OV');function mk(cls,html,style=''){const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(style)d.setAttribute('style',style);OV.appendChild(d);return d}
+const CHECK_SVG=`<svg viewBox="0 0 20 16"><path d="M2 8 L8 14 L18 2" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function tickRow(row,t0,t){const u=p(t,t0,t0+.22);row.querySelector('.chk b').style.transform=`scale(${back(u)})`;row.querySelector('.chk svg').style.opacity=p(t,t0+.1,t0+.2);row.querySelector('.chk').style.borderColor=u>0?'transparent':''}
+
+/* ================= CONFIG 1 · timeline ================= */
+const DUR=14;
+const SC={S1:[0,5],S2:[5,10],END:[10,DUR]};                        // scene clock (seconds)
+function sceneOf(t){for(const k in SC)if(t>=SC[k][0]&&t<SC[k][1])return k;return 'END'}
+/* ================= CONFIG 2 · plates (AI shots) =================
+   f: frames dir under frames/ (null → placeholder) · dy: shift so faces/landing spots sit inside the bars (138–942)
+   o: push-in origin = where the mascot stands (keeps it anchored) · s: scale over the shot · src(t): seconds into the
+   24 fps clip — keep ≈1× speed (people must not move in slow motion); only near-static shots may run at .55–.85×
+   fx(t): [dim 0–1, blur px] for focus pulls / fade-ins */
+const PL={
+ S1:{f:null,dy:0,o:[960,600],s:[1.0,1.05],src:t=>t},
+ S2:{f:null,dy:-60,o:[1600,800],s:[1.02,1.08],src:t=>t-5,fx:t=>[1-eo(p(t,5,5.6)),0]},
+};
+for(const id in PL){const d=document.createElement('div');d.className='plate';d.innerHTML=`<div class="pi"><img><div class="ph">${id} · placeholder</div><div class="dim"></div></div>`;$('#PLATES').appendChild(d);PL[id].el=d;[PL[id].a,PL[id].b]=SC[id]}
+window.__pend=[];
+function plates(t){let on=false;for(const id in PL){const c=PL[id],el=c.el,vis=t>=c.a&&t<c.b;el.style.display=vis?'block':'none';if(!vis)continue;on=true;
+ const pi=el.querySelector('.pi'),im=el.querySelector('img');pi.style.transformOrigin=c.o[0]+'px '+c.o[1]+'px';pi.style.transform=`scale(${lerp(c.s[0],c.s[1],(t-c.a)/(c.b-c.a))})`;
+ el.querySelector('.ph').style.display=c.f?'none':'flex';
+ if(c.f){const n=Math.min(121,Math.max(1,Math.floor(c.src(t)*24+1e-6)+1)),src=`frames/${c.f}/${String(n).padStart(4,'0')}.jpg`;im.style.top=c.dy+'px';if(im.getAttribute('src')!==src){im.setAttribute('src',src);window.__pend.push(im.decode().catch(()=>{}))}}
+ const [dm,bl]=c.fx?c.fx(t):[0,0];im.style.filter=bl>.05?`blur(${bl}px)`:'none';el.querySelector('.dim').style.opacity=dm}return on}
+function zp(id,t,x,y){const c=PL[id],s=lerp(c.s[0],c.s[1],(t-c.a)/(c.b-c.a));return [c.o[0]+(x-c.o[0])*s,c.o[1]+(y-c.o[1])*s,s]}
+
+/* ================= CONFIG 3 · overlays (one block per beat) ================= */
+const CARD=mk('card',`<div style="width:640px;padding:26px 30px 22px"><div class="ttl">CONTEXT LABEL</div><div class="big" style="margin:6px 0 12px">Headline with <span style="color:var(--brand)">1</span> accent</div>
+ <div class="rowc">${'<div class="chk"><b></b>'+CHECK_SVG+'</div>'}Fact one</div><div class="rowc">${'<div class="chk"><b></b>'+CHECK_SVG+'</div>'}Fact two</div></div>`);
+const PILL=mk('pill',`<span>Status line · <b>answered in 3s</b></span>`);
+function overlays(t,sc){
+ const a=eo(p(t,1.0,1.3));set(CARD,sc==='S1'?a*(1-p(t,4.6,4.9)):0,`translate(96px,${262+(1-a)*30}px)`);
+ CARD.querySelectorAll('.rowc').forEach((r,i)=>tickRow(r,1.6+i*.25,t));
+ const g=p(t,2.4,2.65);set(PILL,sc==='S1'?g*(1-p(t,4.6,4.9)):0,`translate(96px,${700+(1-eo(g))*14}px) scale(${.9+.1*back(g)})`);
+}
+/* ================= CONFIG 4 · mascot beats (anchor = feet; follow the push-in with zp) ================= */
+function base(t){return {x:-999,y:-999,k:1,op:1,t,sparkT:t}}
+function mascotAt(t,sc){const s=base(t);
+ if(sc==='S2'&&t>=6){const P=[1600,800];Object.assign(s,t<6.3?hop(t,6,6.3,[1600,1000],P,80):{x:P[0],y:P[1]});s.k=.7;s.happy=eo(p(t,6.4,6.6));
+  const [x,y,z]=zp('S2',t,s.x,s.y);s.x=x;s.y=y;s.k*=z;return s}
+ if(sc==='END'){s.k=.9;s.x=1640;s.y=962;s.op=eo(p(t,10.3,10.6));return s}
+ s.op=0;return s}
+/* ================= CONFIG 5 · subtitles [in, out, EN, ZH, isProductVoice] ================= */
+const SUBS=[[.3,2.8,'First line of dialogue.','第一句台词。'],[6.6,9.4,'The product answers, in their language.','产品用对方的语言回答。',1]];
+/* ================= CONFIG 6 · title + end card timing ================= */
+const TITLE=[5.4,7.6];
+function endScene(t){const on=t>=SC.END[0];$('#END').style.display=on?'block':'none';if(!on)return;const t0=SC.END[0];
+ [['#e1',.4],['#e2',1.2],['#e3',1.6],['#ew',2.1]].forEach(([s,d])=>{const u=eo(p(t,t0+d,t0+d+.45));set($(s),u,`translateY(${(1-u)*18}px)`)});set($('#foot'),.85*p(t,t0+2.6,t0+3))}
+
+/* ---------------- engine ---------------- */
+const SEL=SUBS.map(s=>{const el=document.createElement('div');el.className='sub';el.innerHTML=`<div class="en">${s[4]?'<span class="rn">'+(window.PRODUCT||'PRODUCT')+'</span>':''}${s[2]}</div><div class="zh">${s[3]}</div>`;$('#subs').appendChild(el);return el});
+(()=>{const c=$('#grain'),x=c.getContext('2d'),d=x.createImageData(2040,1200);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;d.data[i]=d.data[i+1]=d.data[i+2]=(s>>16)&255;d.data[i+3]=255}x.putImageData(d,0,0)})();
+if(!window.NO_MASCOT&&window.mascotSVG)$('#MA').innerHTML=mascotSVG('ma');
+window.renderAt=function(t){const sc=sceneOf(t),on=plates(t);const bh=on?138:0;$('#barT').style.height=bh+'px';$('#barB').style.height=bh+'px';
+ const g=$('#grain');g.style.opacity=on?.07:0;g.style.transform=`translate(${(Math.floor(t*30)*37)%60-30}px,${(Math.floor(t*30)*53)%60-30}px)`;
+ overlays(t,sc);endScene(t);const ta=eo(p(t,TITLE[0],TITLE[0]+.5))*(1-p(t,TITLE[1]-.35,TITLE[1]));set($('#title'),ta,`translateY(${(1-ta)*16}px)`);
+ if(window.setMascot&&!window.NO_MASCOT)setMascot($('#MA'),mascotAt(t,sc));
+ SUBS.forEach((s,i)=>{SEL[i].style.opacity=p(t,s[0],s[0]+.15)*(1-p(t,s[1],s[1]+.15))})};
+window.renderAtAsync=async t=>{window.__pend=[];window.renderAt(t);await Promise.all(window.__pend)};
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+ "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+ "ark_api_key": "",
+ "image_model": "doubao-seedream-5-5-261028",
+ "video_model": "doubao-seedance-2-5-260628",
+ "max_images": 4,
+ "max_videos": 6,
+ "watermark": false,
+ "draft_first": true,
+ "resolution": "1080p"
+}

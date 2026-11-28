@@ -1,0 +1,31 @@
+:root{
+  --c-color-brand-primary: #0F8A6B;
+  --c-color-brand-soft: #E6F5F0;
+  --c-color-pending: #EEF8F4;
+  --c-color-brand-gradient-start: #14A37F;
+  --c-color-brand-gradient-end: #7FD8B9;
+  --c-color-text-primary: #17211D;
+  --c-color-text-secondary: #4A5752;
+  --c-color-text-tertiary: #86928D;
+  --c-color-border-default: #E2E8E5;
+  --c-color-surface-muted: #F2F5F4;
+  --c-color-success: #1F9D55;
+  --c-color-warning: #E08A1E;
+  --c-color-danger: #D64545;
+  --brand: #0F8A6B;
+  --brand-soft: #E6F5F0;
+  --pending: #EEF8F4;
+  --text-1: #17211D;
+  --text-2: #4A5752;
+  --text-3: #86928D;
+  --line: #E2E8E5;
+  --muted: #F2F5F4;
+  --ok: #1F9D55;
+  --warn: #E08A1E;
+  --danger: #D64545;
+  --grad: linear-gradient(90deg, #0F8A6B 0%, #14A37F 67%, #7FD8B9 96%);
+  --wash: linear-gradient(125deg, #FFFFFF 0%, #E6F5F0 100%); /* replace with the product's own hero wash */
+  --r-card: 20px; --r-chip: 14px; --r-pill: 999px;
+  --shadow-card: 0 18px 60px rgba(17,24,39,.20), 0 2px 8px rgba(17,24,39,.06);
+  --font: Inter, sans-serif; --w-max: 600;
+}
