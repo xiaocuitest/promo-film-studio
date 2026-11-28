@@ -116,3 +116,11 @@ description: Make short brand/product videos that are genuinely good — brief, 
 - 交付：成片（1080p30 H.264 + AAC）、720p 预览、需要时的竖版和 6/15 秒裁切版、制作包（合成页、脚本、配置样例里的 Key 留空、说明）。
 - 交付前过成片 QC 清单：钩子、单一信息、自然动作、真实配音、品牌一致、字幕拼写、数据标注为演示、肖像 / 音乐 / 吉祥物授权、业务口径已提醒核对。
 - 衍生片沿用同一套 brief 方法：保留角色、吉祥物、风格和 brand kit，换一个真实场景和结构；先给 2–3 个一句话概念让用户挑。
+
+## 附 · 制作速记（没有工具包时照此实现）
+
+- **合成页**：一个 1920×1080 的网页，`renderAt(t)` 按全片秒数设置每个元素；素材是 24fps 的帧序列，配置 `{f 帧目录, src(t) 时间映射, dy 平移, o 推镜原点, s 缩放区间, fx(t) → [压暗, 模糊]}`；`zp()` 把素材坐标换成屏幕坐标让贴图跟随推镜。
+- **渲染**：Playwright 逐帧截图（JPEG q92，30fps）→ ffmpeg 每 4 秒一段 x264 CRF 17 → concat `-c copy` → 混音后 `loudnorm I=-16:TP=-1.5`，AAC 192k；先写临时文件名，ffmpeg 成功再改名。
+- **吉祥物接口**：`mascotSVG(prefix)` + `setMascot(el, {x,y,k,rot,sx,sy,lookX,lookY,closed,happy,blush,wide,mouth,ex,hands:{L,R},prop:{type,x,y,s,r,op},hat})`，锚点在脚底。
+- **AI 镜头（火山方舟为例）**：图像 Seedream、视频 Seedance；先出 480p 草稿，升高清时 content 用 `{"type":"draft_task","draft_task":{"id":…}}`，被 400 拒绝就依次去掉多余参数；镜头名去重；Key 用 `curl -K -` 从标准输入传。
+- **配音**：Kokoro 日语先过 misaki 音素；ElevenLabs 只在本地配置里放 Key。
