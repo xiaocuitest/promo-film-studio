@@ -112,12 +112,12 @@ description: Make short brand/product videos that are genuinely good — pick th
 
 | 路径 | 适合 | 做法 |
 | --- | --- | --- |
-| A · AI 生成人物镜头 + 界面浮层 | 有人物和情节；国际受众（风格化 3D 动画可避免选定人种） | 角色设定图 → 每镜 2 条低清草稿 → 选定 → 升高清 |
+| A · AI 生成人物镜头 + 界面浮层 | 有人物和情节；国际受众（风格化 3D 动画可避免选定人种） | 动态分镜 + 逐镜提示词包 → 角色设定图 → 每镜 2 条低清草稿 → 选定 → 升高清 |
 | B · 动态图形 / 界面动画 | 功能发布、讲解、屏幕叙事、无人物 | 全部在合成页里做；屏幕叙事用 `templates/screenlife_template.html`（光标即镜头、打字引擎、消息与通知） |
 | C · 屏幕录制 + 标注 | 教程、产品演示 | 录屏 + 放大跟随 + 浮层标注 |
 | D · 现成实拍素材 | 用户已有素材 | 剪辑 + 浮层 + 字幕 |
 | E · 动态文字 / 海报式 | 社媒短片、预告、倒计时 | 全部在合成页里做 |
-| F · 实拍（外包或自拍） | 真人剧情、证言、创始人发布 | 剧本和分镜交给摄制组；我们做界面合成、字幕、声音、片尾 |
+| F · 实拍（外包或自拍） | 真人剧情、证言、创始人发布 | 先做动态分镜（`templates/animatic_template.html`）定节奏；剧本和分镜交给摄制组；我们做界面合成、字幕、声音、片尾 |
 | G · 3D 渲染 | 硬件揭晓、3D 角色、产品结构 | Blender / three.js 渲染帧序列，当素材进合成页 |
 
 所有路径共用一个**确定性合成页**：`window.renderAt(t)` 是时间的纯函数，任何一帧都能单独画出来（`templates/film_template.html`）。
@@ -147,4 +147,5 @@ description: Make short brand/product videos that are genuinely good — pick th
 - **吉祥物接口**：`mascotSVG(prefix)` + `setMascot(el, {x,y,k,rot,sx,sy,lookX,lookY,closed,happy,blush,wide,mouth,ex,hands:{L,R},prop:{type,x,y,s,r,op},hat})`，锚点在脚底。
 - **AI 镜头（火山方舟为例）**：图像 Seedream、视频 Seedance；先出 480p 草稿，升高清时 content 用 `{"type":"draft_task","draft_task":{"id":…}}`，被 400 拒绝就依次去掉多余参数；镜头名去重；Key 用 `curl -K -` 从标准输入传。
 - **配音**：Kokoro 日语先过 misaki 音素；ElevenLabs 只在本地配置里放 Key。
+- **动态分镜**：每格一个镜头，素描线人物（站、坐、打字、打电话、指、举手、抱臂、拿、挥手）+ 按品牌画的界面插入 + 标签条（镜号、景别、焦段、时长、作用）+ "ANIMATIC" 角标；临时人声与字幕；切格记 `cut` 事件。
 - **屏幕叙事**：整片就是一块屏幕；相机关键帧 `[开始, 结束, 焦点x, 焦点y, 缩放]` 跟着注意力走并夹住边缘；打字步骤 `type / wait / back` 编译成带随机间隔的按键事件；助手回复按词流式出现；每个按键、点击、通知都记进 `window.__EVENTS`，导出后生成音效，声音和画面同帧。

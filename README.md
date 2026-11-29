@@ -31,6 +31,8 @@ references/
 templates/
   creative_brief.md  idea_slate.md  av_script.md  scorecard.md  storyboard_template.md  learnings.md
   screenlife_template.html     屏幕叙事骨架：光标即镜头、打字引擎（犹豫、删改）、助手回复流式出现、通知、时钟跳转、事件导出
+  animatic_template.html       动态分镜骨架（实拍 / CG / AI 生成 / 证言片拍之前先预演）：一格一镜、素描人物与道具、标签条、ANIMATIC 角标、临时人声
+  animatic_kit.js              动态分镜工具：fig() 人物姿势、道具、panelHTML / pcam / BADGE、ev() / vo() 事件、打字引擎、字幕、片尾
   film_template.html           合成页骨架（素材、浮层组件、吉祥物、字幕、片名、片尾；颜色字重全部取自 brand.css）
   mascot_template.js           通用吉祥物（mascotSVG / setMascot 接口），换成自己的形象时保留接口
   project.example.json         AI 镜头项目（角色、镜头、风格段、结尾段）
@@ -70,6 +72,13 @@ python3 scripts/render.py film.html 14 --jobs=2
 cp templates/screenlife_template.html film.html      # 改 DEMO 段里的输入剧本
 python3 scripts/export_events.py film.html          # → events.json
 (cd scripts && python3 sfx_events.py ../events.json 20 --out=../out_audio)
+```
+
+动态分镜：
+```bash
+cp templates/animatic_template.html templates/animatic_kit.js .    # 改 P 数组里的镜头
+python3 scripts/export_events.py animatic_template.html --vo=cues.json   # 事件 + 临时人声
+python3 scripts/sfx_events.py events.json 14 --out=out_audio && python3 scripts/mix.py cues.json out_audio/mix.wav --fx=out_audio/fx.wav --music=out_audio/music.wav
 ```
 
 ## 安全

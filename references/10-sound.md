@@ -46,3 +46,8 @@ python3 scripts/mix.py cues.json out/mix.wav      # cues: [{"file","t","pan"}]
 ## 事件驱动的音效（屏幕叙事、界面片）
 合成页在建时间线时把每个按键、点击、消息、通知、时钟跳转记进 `window.__EVENTS`（`{t, k}`）。`scripts/export_events.py film.html` 导出成 `events.json`，`scripts/sfx_events.py events.json DUR` 按调色板生成音效 stem：键盘声来自打字引擎本身，所以声音和字一起出现，改了打字节奏重新导出即可。配乐另写（`sfx_lib.piano / pad / mbox`），屏幕叙事的配乐要克制：打字时几乎不放音乐，情绪点只给一个和弦。
 
+
+## 响度与真峰值（成片出口）
+- `render.py --mux` 用两遍 loudnorm：先测量，再按测量值线性归一到 −16 LUFS，后接限幅器；编码后自动测真峰值，超过 −1.4 dBTP 就留更多余量重做一次。
+- 有刻意静音的片子（宣言片停半小节、片尾留白）单遍 loudnorm 会偏轻 1–2 LU；按键声这类尖峰会让 AAC 真峰值冒上去。两种情况现在脚本都会自动处理，交付前仍用 `ffmpeg -i film.mp4 -af ebur128=peak=true -f null -` 看一眼。
+- 临时人声：页面里用 `vo(id, t)` 登记，`export_events.py film.html --vo=cues.json` 导出，直接喂给 `mix.py`。

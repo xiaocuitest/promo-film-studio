@@ -4,7 +4,7 @@ render.py · deterministic HTML film → MP4 chunks → one video (+ audio).
 
 The page must define window.renderAtAsync(t) (draw the frame for time t, await image decodes).
   python3 render.py film.html DUR [--fps=30] [--step=4] [--out=out] [--jobs=2] [--only=x03,x07]
-  python3 render.py film.html DUR --mux=mix.wav --name=final.mp4      # after all chunks exist
+  python3 render.py film.html DUR --mux=mix.wav --name=final.mp4      # after all chunks exist; −16 LUFS two-pass, peaks ≤ −1.5 dBFS
 Chunks are xNN.mp4 of STEP seconds; each is written to xNN.tmp.mp4 and renamed only when ffmpeg exits 0,
 so a stopped render never leaves a short file that looks finished. Re-render only the chunks a change touches.
 """
@@ -41,14 +41,34 @@ async def worker(names):
         await b.close()
 
 
+def normalize(src, dst, I=-16, TP=-1.5):
+    """Two-pass loudnorm (measured, linear) so quiet films with deliberate silences still land on I, then a
+    peak limiter so the AAC never goes above TP. Returns dst (48 kHz wav)."""
+    import json, re
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", f"loudnorm=I={I}:TP={TP}:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])
+    af = (f"loudnorm=I={I}:TP={TP}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+          f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000,"
+          f"alimiter=limit={10 ** ((TP - .6) / 20):.3f}:attack=2:release=60:level=false")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", af, "-ar", "48000", dst], check=True)
+    return dst
+
+
 def mux():
     lst = f"{OUT}/list.txt"
     open(lst, "w").write("".join(f"file '{OUT}/{n}.mp4'\n" for n, _, _ in CHUNKS))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", f"{OUT}/video_only.mp4"], check=True)
     name = opt.get("name", "final.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/video_only.mp4", "-i", opt["mux"], "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
-                    f"{OUT}/{name}"], check=True)
+    for tp in (-1.5, -2.5):   # sharp transients (key clicks) can make AAC overshoot: measure, retry once with more headroom
+        norm = normalize(opt["mux"], f"{OUT}/mix_norm.wav", TP=tp)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/video_only.mp4", "-i", norm, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", f"{OUT}/{name}"], check=True)
+        r = subprocess.run(["ffmpeg", "-nostats", "-i", f"{OUT}/{name}", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+        import re
+        I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1]); P = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r)[-1])
+        print(f"loudness {I} LUFS, true peak {P} dBTP")
+        if P <= -1.4: break
     prev = name.replace(".mp4", "-preview720.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/{name}", "-vf", "scale=1280:720", "-c:v", "libx264", "-crf", "24",
                     "-preset", "veryfast", "-c:a", "copy", f"{OUT}/{prev}"], check=True)

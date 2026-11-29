@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Animatic template (动态分镜): pre-visualise a film whose real shots don't exist yet (live action, CG, AI generation,
+     real-people testimonials). One panel per shot: sketch figures + props, a label bar (shot · lens · length · note),
+     an ANIMATIC badge, UI inserts already in final brand style, scratch voice + subtitles, temp sound.
+     Rules: panels change on whole bars of the temp music; hold key moments ≥1.5 s; every panel says what the real shot is.
+     Swap the DEMO panels for your own; keep window.renderAt(t) a pure function of time. -->
+<link rel="stylesheet" href="brand.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:var(--font,Inter),"Noto Sans CJK SC",sans-serif;color:var(--text-1,#1D232E);background:#fff}
+#stage{position:absolute;inset:0;overflow:hidden;background:#fff}
+.a{position:absolute}.layer{position:absolute;inset:0;display:none;overflow:hidden}
+.cap{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.card{background:#fff;border:1px solid var(--line,#E6E8EA);border-radius:var(--r-card,22px);box-shadow:var(--shadow-card,0 10px 30px rgba(17,24,39,.10))}
+.subt{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:10px 26px;border-radius:26px;background:rgba(255,255,255,.93);border:1px solid var(--line,#E6E8EA);font-size:25px;font-weight:500;white-space:nowrap;opacity:0;z-index:80}
+#FL{position:absolute;inset:0;background:#fff;opacity:0;z-index:90;pointer-events:none}
+.row{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:24px;color:var(--text-2,#4E5969)}
+.ck{width:30px;height:30px;border-radius:15px;background:var(--muted,#F3F4F6);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+</style></head><body><div id="stage"></div><div class="subt" id="SUB"></div><div id="FL"></div>
+<script src="animatic_kit.js"></script>
+<script>
+const DUR=14,END_T=10.4;
+/* DEMO — three shots. Replace with your own. */
+const P=[
+ ['p1',0,3.6, floor(860)+desk(700,760,420)+laptop(910,760,1.1,-1)+fig({x:780,y:860,pose:'type',face:'worry',hair:'bun'})+clock(1500,240,70,9,55),
+  'SH01 · WIDE · 35mm · 3.6s · she is already late'],
+ ['p2',3.6,7.0, '', 'SH02 · INSERT · screen recording · 3.4s · DEMO DATA',
+  `<div class="a card" style="left:560px;top:220px;width:800px;padding:30px 34px"><div style="font-size:26px;font-weight:600">Monday report</div>${['Pull numbers','Draft summary','Send to team'].map((x,i)=>`<div class="row" id="r${i}"><span class="ck"></span>${x}</div>`).join('')}</div>`],
+ ['p3',7.0,END_T, floor(900)+fig({x:960,y:900,s:1.6,pose:'cross',face:'smile',hair:'bun'}),'SH03 · MCU · 50mm · 3.4s · relief'],
+];
+document.querySelector('#stage').innerHTML=P.map(([id,a,b,svg,lab,ex])=>panelHTML(id,svg,lab,ex||'')).join('')+BADGE+endCard('E',END_T,'Your tagline,','here.','副标语 / sub line','Brand');
+SUBS=[[.4,3.4,'(scratch line) — it is 9:55 and nothing is ready.'],[7.3,10.0,'(scratch line) — done before the meeting.']];
+// vo('line1',.4);  → put vo/line1.wav next to this file; export_events.py --vo=cues.json picks it up
+P.slice(1).forEach(x=>ev(x[1],'cut'));[4.4,5.0,5.6].forEach(t=>ev(t,'done'));ev(END_T,'end');
+window.renderAt=function(t){
+ scenes(t,P.map(x=>[x[0],x[1],x[2]]).concat([['E',END_T,99]]));
+ pcam('p1',t,0,3.6,1,1.06,40,60);pcam('p3',t,7,END_T,1,1.05);
+ for(let i=0;i<3;i++){const d=t>=4.4+i*.6,c=document.querySelector('#r'+i+' .ck');c.style.background=d?'var(--ok,#16A36A)':'var(--muted,#F3F4F6)';c.textContent=d?'✓':''}
+ subs(t);endAnim('E',t,END_T);document.querySelector('#BADGE').style.display=t<END_T?'flex':'none';
+ document.querySelector('#FL').style.opacity=.5*bell(t,END_T-.25,END_T+.2);
+};
+window.renderAtAsync=async t=>{window.renderAt(t)};
+</script></body></html>

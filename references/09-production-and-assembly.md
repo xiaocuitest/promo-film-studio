@@ -59,3 +59,12 @@ python3 scripts/render.py film.html 53.6 --mux=out/mix.wav --name=film_v2.mp4   
 
 ## 5. 竖版 9:16
 不要直接裁横版。人物居中重新构图（或单独生成竖版镜头），浮层改成上下堆叠，字幕和浮层避开平台界面占用的底部和右侧区域。
+
+## 动态分镜（animatic）
+真实镜头还不存在时（真人实拍、CG、AI 生成、真实用户证言），先做动态分镜：`templates/animatic_template.html` + `templates/animatic_kit.js`。
+- 素描线人物和道具：`fig({x,y,s,f,pose,face,hair,look,bubble})`、`desk`、`laptop`、`chair`、`clock`、`win`、`floor`、`plant`。
+- 一格一镜：`panelHTML(id, svg, label, extra)`，`pcam()` 做缓推，`BADGE` 角标，`scenes()` 切格。
+- 界面插入按最终品牌样式画；临时人声用 `vo(id,t)` 登记，`export_events.py --vo=cues.json` 导出给 `mix.py`。
+- 音效事件用 `ev(t,kind)`，切格用 `cut`。
+- 分镜也要过质量门：静帧查遮挡、字幕、溢出；节奏落在整小节上；关键时刻停够。
+

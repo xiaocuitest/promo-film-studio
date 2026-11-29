@@ -11,7 +11,8 @@ Event kinds → sounds (edit PALETTE to taste):
   msg         soft bloop          note    notification chime   ding   incoming-message chime
   card        UI pop              done    two-note "done"      flip   clock roll (time jump)
   drawer      panel whoosh        swoosh  window switch        whoosh transition / zoom
-  scroll      trackpad patter     cm      small pop (comments) end    (nothing; score handles it)
+  scroll      trackpad patter     cm      small pop (comments) cut    picture cut (soft air + low tap)
+  end         (nothing; score handles it)
 """
 import json, sys
 import numpy as np
@@ -43,6 +44,7 @@ PALETTE = {
     'whoosh': lambda t: fx.add(whoosh(.55, 300, 1500, 2500, 9000), t, .22),
     'scroll': lambda t: patter(fx, t, t + .45, .045, .03, 1400),
     'cm':     lambda t: fx.add(pop(800, 1200, .06), t, .1, -.1),
+    'cut':    lambda t: (fx.add(whoosh(.18, 300, 1200, 600, 2400), t - .06, .07), fx.add(thud(.08, 120), t, .08)),
     'end':    lambda t: None,
 }
 unknown = set()

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 export_events.py · dump a film page's window.__EVENTS (keys, clicks, messages, notifications…) to JSON.
-  python3 export_events.py film.html [--out=events.json]
+  python3 export_events.py film.html [--out=events.json] [--vo=cues.json]
+If the page also fills window.__VO ([{file,t,pan?}]), --vo writes those voice cues for mix.py.
 The film page pushes {t, k} entries while it builds its timeline (see templates/screenlife_template.html);
 scripts/sfx_events.py turns them into a sound-effects stem that lands on the exact frame.
 """
@@ -21,11 +22,14 @@ async def main():
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("file://" + os.path.abspath(args[0])); await pg.wait_for_timeout(400)
         ev = await pg.evaluate("window.__EVENTS || []")
+        vo = await pg.evaluate("window.__VO || []")
         await b.close()
     if errs: print("page errors:", errs)
     ev = sorted(ev, key=lambda e: e["t"])
     out = opt.get("out", "events.json")
     json.dump(ev, open(out, "w"), ensure_ascii=False)
     print(f"wrote {out}: {len(ev)} events", dict(Counter(e['k'] for e in ev)))
+    if opt.get('vo'):
+        json.dump(sorted(vo, key=lambda c: c['t']), open(opt['vo'], 'w'), ensure_ascii=False); print(f"wrote {opt['vo']}: {len(vo)} voice cues")
 
 asyncio.run(main())
