@@ -42,3 +42,7 @@ python3 scripts/mix.py cues.json out/mix.wav      # cues: [{"file","t","pan"}]
 - 对话中的角色可以轻微左右声像，主角居中。
 - 成片响度 −16 LUFS，真峰值 ≤ −1.5 dBTP，AAC 192k / 48kHz（`render.py --mux` 里完成）。
 - 混完看每 2 秒的电平表：除了刻意的静音，不应该有大起大落。
+
+## 事件驱动的音效（屏幕叙事、界面片）
+合成页在建时间线时把每个按键、点击、消息、通知、时钟跳转记进 `window.__EVENTS`（`{t, k}`）。`scripts/export_events.py film.html` 导出成 `events.json`，`scripts/sfx_events.py events.json DUR` 按调色板生成音效 stem：键盘声来自打字引擎本身，所以声音和字一起出现，改了打字节奏重新导出即可。配乐另写（`sfx_lib.piano / pad / mbox`），屏幕叙事的配乐要克制：打字时几乎不放音乐，情绪点只给一个和弦。
+

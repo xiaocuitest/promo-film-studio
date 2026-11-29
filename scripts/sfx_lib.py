@@ -9,7 +9,7 @@ sfx_lib.py · synthesized sound effects and score, no samples or licences needed
     for t0, m in ...: mu.add(mbox(mtof(m)), t0, .05)
     tl.write('out')                            # out/fx.wav, out/music.wav (shared peak scaling + light reverb)
 
-Palette that worked: pop/bloop for UI cards, whoosh for moves, tick patter for typing, bell pairs for
+Palette that worked: pop/bloop for UI cards, keystroke for typing (screenlife), kick/clap/hat/b808/crash/riser for beat-driven films, piano for quiet scores, whoosh for moves, tick patter for typing, bell pairs for
 "done" chimes, knock for a mascot tapping glass/wood, marimba for daytime groove, mbox (music box) for
 night, pad for sustained chords, alarm for an alarm clock, shh, squeak (cute yawn), ambience room tone.
 Leave deliberate silences (drop the music) on the comic/tension beats; they carry the edit.
@@ -72,6 +72,43 @@ def buzz(f=150, d=.35):
 def shh(d=.5): x = tt(d) / d; return bp(noise(d), 2600, 7500) * np.sin(np.pi * np.minimum(1, x * 1.6)) ** 2 * (1 - x)
 def squeak(f0=700, f1=380, d=.42):
     t = tt(d); f = f0 * (f1 / f0) ** (t / d) * (1 + .03 * np.sin(2 * np.pi * 9 * t)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 1.2
+
+
+# ---- drum kit, piano and risers (beat-driven films, screenlife scores) ----
+def mixs(*xs):
+    """sum signals of different lengths"""
+    n = max(len(x) for x in xs); out = np.zeros(n)
+    for x in xs: out[:len(x)] += x
+    return out
+def kick(d=.4, f0=150, f1=46):
+    t = tt(d); f = f1 + (f0 - f1) * np.exp(-t * 26)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5) + lp(noise(d), 4000) * np.exp(-t * 180) * .35
+def clap(d=.32):
+    x = np.zeros(int(d * SR)); n = hp(noise(d), 900)
+    for o in (0, .011, .022):
+        i = int(o * SR); e = np.exp(-tt(d - o) * (60 if o < .02 else 11)); x[i:] += bp(n[: len(e)] * e, 900, 5200)
+    return x
+def hat(d=.05, open_=False):
+    d = .26 if open_ else d; return hp(noise(d), 7000) * env(d, .001, 8 if open_ else 14)
+def crash(d=1.8): return hp(noise(d), 4500) * env(d, .002, 4.2)
+def b808(m, d=.9):
+    t = tt(d); f = mtof(m) * (1 + .6 * np.exp(-t * 35)); x = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) / np.tanh(2.2)
+    return lp(x, 700) * np.minimum(1, t / .004) * np.exp(-t * 1.8)
+def riser(d, lo=400, hi=7000):
+    n = noise(d + .1); out = np.zeros(int(d * SR)); seg = int(.02 * SR)
+    for i in range(0, len(out), seg):
+        k = i / len(out); f = lo * (hi / lo) ** k
+        out[i:i + seg] = bp(n[i:i + seg + 2000], f * .7, min(f * 1.3, 20000))[:len(out[i:i + seg])]
+    return out * (tt(d) / d) ** 2
+def piano(f, d=2.2, bright=1.0):
+    t = tt(d); x = np.zeros_like(t)
+    for k, (a, dec) in enumerate([(1, 2.2), (.45, 3.4), (.22, 4.6), (.1, 6.0), (.05, 7.5)], 1):
+        x += a * bright ** (k - 1) * np.sin(2 * np.pi * f * k * t * (1 + .0007 * k)) * np.exp(-dec * t)
+    return (x + lp(noise(d), 3000) * np.exp(-t * 80) * .08) * np.minimum(1, t / .004)
+def keystroke(rng=None, back=False):
+    """one keyboard key: noise click + tiny pitched tick + body"""
+    rng = rng or np.random.default_rng(); d = .03; f = rng.uniform(1700, 2600) * (.75 if back else 1)
+    return mixs(hp(noise(d), 1800) * env(d, .0005, 30) * .8 + np.sin(2 * np.pi * f * tt(d)) * env(d, .0005, 40) * .25, thud(.04, 140) * .25)
 
 
 class Stem:

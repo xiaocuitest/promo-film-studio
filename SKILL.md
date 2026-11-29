@@ -1,11 +1,11 @@
 ---
 name: promo-film-studio
-description: Make short brand/product videos that are genuinely good — brief, insight, ideas, script and tagline with quality gates, then brand/UI kit, storyboard, production and sound. 宣传片/产品视频/功能发布/短片/脚本创意.
+description: Make short brand/product videos that are genuinely good — pick the genre (live-action story, 3D character, explainer, product film, screenlife, kinetic type, people + UI, AI-generated, testimonial), then brief, insight, ideas, script and tagline with quality gates, brand/UI kit, storyboard, production and sound. 宣传片/产品视频/功能发布/短片/脚本创意/片种.
 ---
 
 # Promo Film Studio · 短片的创意与制作
 
-适用：品牌片、产品宣传片、功能发布、讲解片、活动预告、社媒短片（6–90 秒，横版或竖版），任何行业、任何产品。
+适用：品牌片、产品宣传片、功能发布、讲解片、活动预告、社媒短片（6–90 秒，横版或竖版），任何行业、任何产品，九个片种（真人剧情、3D 角色、解说动画、发布片、屏幕叙事、动态文字、人物 + 浮层、AI 生成、真实的人）。
 
 **质量来自前半段**：brief、洞察、创意、结构、脚本、口号。后半段的制作只是把一个好想法准确地做出来——想法不好，制作再精也救不回来。所以本 skill 把大部分篇幅和关卡放在创意上。
 
@@ -27,6 +27,7 @@ description: Make short brand/product videos that are genuinely good — brief, 
 | 阶段 | 产出 | 质量门 | 找用户确认 |
 | --- | --- | --- | --- |
 | 0 Brief | 一页创意 brief（`templates/creative_brief.md`） | brief 七问都有具体答案 | brief |
+| 0.5 片种 | 圈定 1–2 个片种（`references/00-genres.md`） | 片种与目的、受众、预算、平台匹配 | 片种（可和 brief 一起确认） |
 | 1 洞察与创意 | ≥10 个创意方向的 slate → 打分 → 前 3 个 | 创意评分卡 ≥ 40/50，单项 ≥ 3 | 选一个方向 |
 | 2 结构与脚本 | 节拍表 → 双栏 AV 脚本 → 朗读计时 | 脚本评分卡 + 红队审读 | 脚本 |
 | 3 口号 | 每轮 6 个，表格对比 | 口号五项测试 | 口号（未定前每次提醒） |
@@ -36,6 +37,26 @@ description: Make short brand/product videos that are genuinely good — brief, 
 | 7 交付与迭代 | 成片、预览、裁切版、制作包 | 成片 QC 清单 | 成片 |
 
 能并行就并行：脚本定了就可以先做视觉开发和配音试音；有了草稿素材就先出一版预览看节奏。每次交付说清三件事：做了什么、还差什么、需要用户定什么。
+
+## 片种（references/00-genres.md、references/genres/）
+
+先定拍哪一类片，再想创意。九个片种：
+
+| 片种 | 一句话 | 常用路径 |
+| --- | --- | --- |
+| 1 真人实拍剧情 | 人物用产品过关的小故事 | F，或改走 A |
+| 2 3D / CG 角色剧情 | 角色的情感故事，产品可以只出现一下 | A、G |
+| 3 2D 解说动画 | 把一个陌生概念讲明白 | B |
+| 4 产品演绎 / 发布片 | 产品本身当主角，只给一个承诺 | B、C、G |
+| 5 屏幕叙事 Screenlife | 故事全在一块屏幕上发生 | B + `templates/screenlife_template.html` |
+| 6 动态文字 / 卡点 / 宣言 | 字和节拍承担全部信息 | E |
+| 7 人物 + 界面浮层 | 人负责情绪，浮层负责证据 | A + B，或 F + B |
+| 8 AI 生成短片 | 让 AI 的质感成为创意的一部分 | A |
+| 9 真实的人（证言 / 纪录 / 创作者 / 创始人） | 让真实的人替你说 | D + B |
+
+- 按 `00-genres.md` 的六个问题选：看完要观众做什么、有没有人的故事、是不是软件、受众是否国际化、预算周期、在哪看。
+- 选定后读对应的 `genres/*.md`：参考案例、骨架、写作要点、制作方式、片种专项质量门、常见坑。
+- 一组投放可以混片种（主片 7 + 15 秒版 6 + 演示 4）；裁切版在主片分镜里就规划好。
 
 ## 0 · Brief（references/01）
 
@@ -53,13 +74,13 @@ description: Make short brand/product videos that are genuinely good — brief, 
 ## 1 · 洞察与创意（references/02）
 
 - 先列 5 条以上候选洞察，挑出最真实、最有张力的一条。
-- 用创意透镜产出 ≥10 个方向，每个方向写成一行：**名字 + 一句话 + 开场画面 + 为什么能成立**。透镜包括：反差 / 反转、重复与升级、一天中的一段、物件或吉祥物的视角、倒计时、伪纪录片、误导与揭晓、平行世界前后对比、夸张隐喻、群像蒙太奇、一镜到底、"如果没有它"。
+- 用创意透镜产出 ≥10 个方向，每个方向写成一行：**名字 + 一句话 + 开场画面 + 为什么能成立 + 片种**。可以跨片种发散，再按可行性收敛。透镜包括：反差 / 反转、重复与升级、一天中的一段、物件或吉祥物的视角、倒计时、伪纪录片、误导与揭晓、平行世界前后对比、夸张隐喻、群像蒙太奇、一镜到底、"如果没有它"。
 - 用创意评分卡打分（每项 1–5）：洞察真实度、单一信息、开场钩子、可视化程度（演出来）、产品在转折点上的作用、情绪落点、记忆点、品牌契合、可延展性、可行性（预算、时长、制作路径）。
 - 给用户前 3 个：每个写清开场画面、核心转折、结尾，以及风险和取舍；标出推荐。
 
 ## 2 · 结构与脚本（references/03、04）
 
-- 从结构库里选骨架（`references/03`），先写**节拍表**：每拍的时间、目的、画面、声音。按时长分配：钩子 ≤ 10%，发展 50–60%，转折 15–20%，收束 + 品牌 15%。
+- 从结构库（`references/03`）或片种文件（`references/genres/`）里选骨架，先写**节拍表**：每拍的时间、目的、画面、声音。按时长分配：钩子 ≤ 10%，发展 50–60%，转折 15–20%，收束 + 品牌 15%。
 - 再写**双栏 AV 脚本**（`templates/av_script.md`）：左边画面，右边声音（台词 / 旁白 / 音效 / 音乐）。
 - 写作规则：
   - 为耳朵写：短句、动词、口语；旁白不超过时长 × 2.5 个英文词（中文 × 4 字）。
@@ -92,10 +113,12 @@ description: Make short brand/product videos that are genuinely good — brief, 
 | 路径 | 适合 | 做法 |
 | --- | --- | --- |
 | A · AI 生成人物镜头 + 界面浮层 | 有人物和情节；国际受众（风格化 3D 动画可避免选定人种） | 角色设定图 → 每镜 2 条低清草稿 → 选定 → 升高清 |
-| B · 动态图形 / 界面动画 | 功能发布、讲解、无人物 | 全部在合成页里做 |
+| B · 动态图形 / 界面动画 | 功能发布、讲解、屏幕叙事、无人物 | 全部在合成页里做；屏幕叙事用 `templates/screenlife_template.html`（光标即镜头、打字引擎、消息与通知） |
 | C · 屏幕录制 + 标注 | 教程、产品演示 | 录屏 + 放大跟随 + 浮层标注 |
 | D · 现成实拍素材 | 用户已有素材 | 剪辑 + 浮层 + 字幕 |
 | E · 动态文字 / 海报式 | 社媒短片、预告、倒计时 | 全部在合成页里做 |
+| F · 实拍（外包或自拍） | 真人剧情、证言、创始人发布 | 剧本和分镜交给摄制组；我们做界面合成、字幕、声音、片尾 |
+| G · 3D 渲染 | 硬件揭晓、3D 角色、产品结构 | Blender / three.js 渲染帧序列，当素材进合成页 |
 
 所有路径共用一个**确定性合成页**：`window.renderAt(t)` 是时间的纯函数，任何一帧都能单独画出来（`templates/film_template.html`）。
 - 先把声音（台词、旁白）放上时间线，再排画面。
@@ -114,7 +137,7 @@ description: Make short brand/product videos that are genuinely good — brief, 
 ## 7 · 交付与迭代（references/11）
 
 - 交付：成片（1080p30 H.264 + AAC）、720p 预览、需要时的竖版和 6/15 秒裁切版、制作包（合成页、脚本、配置样例里的 Key 留空、说明）。
-- 交付前过成片 QC 清单：钩子、单一信息、自然动作、真实配音、品牌一致、字幕拼写、数据标注为演示、肖像 / 音乐 / 吉祥物授权、业务口径已提醒核对。
+- 交付前过成片 QC 清单：钩子、单一信息、自然动作、真实配音、品牌一致、字幕拼写、数据标注为演示、肖像 / 音乐 / 吉祥物授权、业务口径已提醒核对；再过所选片种的专项质量门（`genres/*.md`），AI 生成内容按发布地规定加标识。
 - 衍生片沿用同一套 brief 方法：保留角色、吉祥物、风格和 brand kit，换一个真实场景和结构；先给 2–3 个一句话概念让用户挑。
 
 ## 附 · 制作速记（没有工具包时照此实现）
@@ -124,3 +147,4 @@ description: Make short brand/product videos that are genuinely good — brief, 
 - **吉祥物接口**：`mascotSVG(prefix)` + `setMascot(el, {x,y,k,rot,sx,sy,lookX,lookY,closed,happy,blush,wide,mouth,ex,hands:{L,R},prop:{type,x,y,s,r,op},hat})`，锚点在脚底。
 - **AI 镜头（火山方舟为例）**：图像 Seedream、视频 Seedance；先出 480p 草稿，升高清时 content 用 `{"type":"draft_task","draft_task":{"id":…}}`，被 400 拒绝就依次去掉多余参数；镜头名去重；Key 用 `curl -K -` 从标准输入传。
 - **配音**：Kokoro 日语先过 misaki 音素；ElevenLabs 只在本地配置里放 Key。
+- **屏幕叙事**：整片就是一块屏幕；相机关键帧 `[开始, 结束, 焦点x, 焦点y, 缩放]` 跟着注意力走并夹住边缘；打字步骤 `type / wait / back` 编译成带随机间隔的按键事件；助手回复按词流式出现；每个按键、点击、通知都记进 `window.__EVENTS`，导出后生成音效，声音和画面同帧。
