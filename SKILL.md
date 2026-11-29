@@ -143,7 +143,7 @@ description: Make short brand/product videos that are genuinely good — pick th
 ## 附 · 制作速记（没有工具包时照此实现）
 
 - **合成页**：一个 1920×1080 的网页，`renderAt(t)` 按全片秒数设置每个元素；素材是 24fps 的帧序列，配置 `{f 帧目录, src(t) 时间映射, dy 平移, o 推镜原点, s 缩放区间, fx(t) → [压暗, 模糊]}`；`zp()` 把素材坐标换成屏幕坐标让贴图跟随推镜。
-- **渲染**：Playwright 逐帧截图（JPEG q92，30fps）→ ffmpeg 每 4 秒一段 x264 CRF 17 → concat `-c copy` → 混音后 `loudnorm I=-16:TP=-1.5`，AAC 192k；先写临时文件名，ffmpeg 成功再改名。
+- **渲染**：Playwright 逐帧截图（JPEG q92，30fps）→ ffmpeg 每 4 秒一段 x264 CRF 17 → concat `-c copy` → 混音后两遍 loudnorm（先测量再线性归一到 −16 LUFS）+ 限幅，AAC 192k，编码后测真峰值，超过 −1.4 dBTP 就留更多余量重做；先写临时文件名，ffmpeg 成功再改名。
 - **吉祥物接口**：`mascotSVG(prefix)` + `setMascot(el, {x,y,k,rot,sx,sy,lookX,lookY,closed,happy,blush,wide,mouth,ex,hands:{L,R},prop:{type,x,y,s,r,op},hat})`，锚点在脚底。
 - **AI 镜头（火山方舟为例）**：图像 Seedream、视频 Seedance；先出 480p 草稿，升高清时 content 用 `{"type":"draft_task","draft_task":{"id":…}}`，被 400 拒绝就依次去掉多余参数；镜头名去重；Key 用 `curl -K -` 从标准输入传。
 - **配音**：Kokoro 日语先过 misaki 音素；ElevenLabs 只在本地配置里放 Key。
